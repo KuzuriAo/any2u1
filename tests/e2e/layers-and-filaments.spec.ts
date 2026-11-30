@@ -223,7 +223,7 @@ test("the Filament option lists Original, Snapmaker, Polymaker and Generic, says
   expect(sha256(saved)).toBe(sha256(library.output));
   expect(stampOf(saved).options.filamentComplianceMode).toBe("polymaker");
   const names = settingsOf(saved).filament_settings_id;
-  expect([names[0], names[1], names[3]]).toEqual(Array(3).fill("Polymaker General PLA Family @U1"));
+  expect([names[0], names[1], names[3]]).toEqual(Array(3).fill("Polymaker General PLA Family @U1 0.4 nozzle"));
   expect(await page.locator(".converted .notes li").allTextContents()).toEqual(library.report.notes.map((each) => each.text));
   await expect(page.locator(".converted .notes li", { hasText: "Polymaker makes no U1 preset" })).toHaveText(
     "Polymaker makes no U1 preset for PETG, ABS and ASA at this nozzle size, so those get the preset the Snapmaker option gives them.",

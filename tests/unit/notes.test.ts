@@ -93,11 +93,11 @@ describe("a result's notes", () => {
     expect(noteGroups(report.notes)[0]).toMatchObject({ title: "Filaments per plate" });
     expect(noteGroups(report.notes)[0]!.notes).toContain(plate.text);
   });
-  it.each(["snapmaker", "polymaker"] as const)("name Polymaker's silk and tough presets for a silk and a tough PLA of Polymaker's, with the %s presets", async (option) => {
+  it.each(["snapmaker", "polymaker"] as const)("name Polymaker's silk and tough presets for a silk and a tough PLA of Polymaker's, and Snapmaker PETG for the PETG, with the %s presets", async (option) => {
     const report = await reportOf(silkAndToughProject(), { filamentComplianceMode: option });
-    expect(report.filaments.slice(0, 3).map((filament) => filament.outputName)).toEqual(["Polymaker Silk PLA Family @U1", "Polymaker Tough PLA Family @U1", "Generic PETG"]);
+    expect(report.filaments.slice(0, 3).map((filament) => filament.outputName)).toEqual(["Polymaker Silk PLA Family @U1 0.4 nozzle", "Polymaker Tough PLA Family @U1 0.4 nozzle", "Snapmaker PETG @U1 0.4 nozzle"]);
     const presets = noteGroups(report.notes).find((group) => group.title === "Filament presets")!;
-    for (const name of ["Polymaker Silk PLA Family @U1", "Polymaker Tough PLA Family @U1"]) expect(presets.notes.some((text) => text.includes(name))).toBe(true);
+    for (const name of ["Polymaker Silk PLA Family @U1 0.4 nozzle", "Polymaker Tough PLA Family @U1 0.4 nozzle"]) expect(presets.notes.some((text) => text.includes(name))).toBe(true);
   });
   it("keep a filament the U1 can't take as it is ahead of the plates' filaments", async () => {
     const report = await reportOf(plateNotesProject("bambu-studio-2.9.1.70-h3c-mixed.3mf", "Cylinder"));

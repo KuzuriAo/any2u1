@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { DEFAULT_NOZZLE, FILAMENT_COMPLIANCE_MODES, filamentModeHasPresets, filamentModeNozzleSizes, loadCatalog, NOZZLE_CHOICES } from "any2orca";
+import { DEFAULT_NOZZLE, FILAMENT_COMPLIANCE_MODES, filamentModeHasPresets, loadCatalog, NOZZLE_CHOICES, profileListing } from "any2orca";
 import { bundledProfileSource } from "any2orca/node";
 import { describe, expect, it } from "vitest";
 import {
@@ -151,13 +151,10 @@ describe("high-flow only where the size the file is made for supports it", () =>
   });
 });
 
-/** What the bundled catalog offers one release's options, read the way the page reads it. */
+/** What the bundled catalog offers one release's options, from the listing the worker sends (`profileListing` builds it), read the way the page reads it. */
 async function catalogChoices(release?: string): Promise<OptionChoices> {
-  const newest = await loadCatalog(bundledProfileSource());
-  const catalog = release === undefined ? newest : await newest.forRelease(release);
-  // The converter's listing gives, for each filament option, what `filamentModeNozzleSizes` gives; a browser test asks the real one.
-  const filamentModes = Object.fromEntries(FILAMENT_COMPLIANCE_MODES.map((mode) => [mode, filamentModeNozzleSizes(catalog.index.filamentNames, mode)]));
-  return { layerHeights: layerHeightsBySize(catalog.list()), polymakerSizes: polymakerSizesFrom(filamentModes) };
+  const { profiles, filamentModes } = await profileListing(bundledProfileSource(), release === undefined ? {} : { snapmakerOrcaVersion: release });
+  return { layerHeights: layerHeightsBySize(profiles), polymakerSizes: polymakerSizesFrom(filamentModes) };
 }
 
 describe("the layer height", () => {

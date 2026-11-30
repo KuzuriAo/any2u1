@@ -311,7 +311,7 @@ test("the filament rows hold together at every desktop size and font, with a typ
   const project = longNamesProject();
   const library = await convert(project, { profiles: bundledProfileSource(), filamentComplianceMode: "snapmaker" });
   expect(library.report.filaments[0]).toMatchObject({ type: "T".repeat(300), outputName: "N".repeat(400) });
-  expect(library.report.filaments[1]).toMatchObject({ outputName: "Snapmaker PLA SnapSpeed @U1", sourceName: "W".repeat(400) });
+  expect(library.report.filaments[1]).toMatchObject({ outputName: "Snapmaker PLA SnapSpeed @U1 0.4 nozzle", sourceName: "W".repeat(400) });
   const page = await session.open("convert.html?view=window");
   await page.locator("summary").click();
   await page.selectOption("#filament-names", "snapmaker");
@@ -358,10 +358,10 @@ const SPACE = "To publish on Snapmaker Space: its review rules list more than fo
 test("a Polymaker project with the Snapmaker option: the library's bytes, the Polymaker presets by name, and what Snapmaker Space's rules list about five colors on a plate, read in the small window in light and dark", async () => {
   const library = await convert(fixture(POLYMAKER), { profiles: bundledProfileSource(), filamentComplianceMode: "snapmaker" });
   expect(library.report.filaments.map((filament) => filament.outputName)).toEqual([
-    "Polymaker General PLA Family @U1",
-    "Polymaker General PLA Family @U1",
-    "Generic PETG",
-    "Snapmaker PLA SnapSpeed @U1",
+    "Polymaker General PLA Family @U1 0.4 nozzle",
+    "Polymaker General PLA Family @U1 0.4 nozzle",
+    "Snapmaker PETG @U1 0.4 nozzle",
+    "Snapmaker PLA SnapSpeed @U1 0.4 nozzle",
     "Snapmaker ABS @U1 0.4 nozzle",
     "Snapmaker ASA @U1 0.4 nozzle",
   ]);
@@ -530,7 +530,7 @@ test("the Snapmaker option says, in the library's words, which filaments now use
   const snapmaker = await convert(fixture(SAMPLE), { profiles: bundledProfileSource(), filamentComplianceMode: "snapmaker" });
   expect(await page.locator(".converted .notes li").allTextContents()).toEqual(snapmaker.report.notes.map((note) => note.text));
   await expect(page.locator(".converted .notes h3")).toHaveText(["Filament presets"]);
-  await expect(page.locator(".converted .notes")).toContainText("Filaments 3 and 4 use Snapmaker PLA SnapSpeed @U1's own settings instead of the creator's: nozzle temperature 225 °C → 220 °C");
+  await expect(page.locator(".converted .notes")).toContainText("Filaments 3 and 4 use Snapmaker PLA SnapSpeed @U1 0.4 nozzle's own settings instead of the creator's: nozzle temperature 225 °C → 220 °C");
   expect(sha256(await session.savedFile(output))).toBe(sha256(snapmaker.output));
 
   await page.locator("#clear-results").click();

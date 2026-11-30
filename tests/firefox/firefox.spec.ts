@@ -161,7 +161,7 @@ test("the Snapmaker option's notes are the library's sentences, and the file is 
   const notes = await page.evaluate<string[]>(`[...document.querySelectorAll(".converted .notes li")].map((li) => li.textContent)`);
   expect(notes).toEqual(library.report.notes.map((note) => note.text));
   expect(await page.evaluate<string[]>(`[...document.querySelectorAll(".converted .notes h3")].map((h) => h.textContent)`)).toEqual(["Filament presets"]);
-  expect(notes.join(" ")).toContain("Filaments 3 and 4 use Snapmaker PLA SnapSpeed @U1's own settings instead of the creator's: nozzle temperature 225 °C → 220 °C");
+  expect(notes.join(" ")).toContain("Filaments 3 and 4 use Snapmaker PLA SnapSpeed @U1 0.4 nozzle's own settings instead of the creator's: nozzle temperature 225 °C → 220 °C");
   expect(sha256(await firefox.savedFile(output))).toBe(sha256(library.output));
 });
 
