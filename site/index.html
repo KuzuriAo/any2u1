@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>any2u1: 3MF downloads into Snapmaker U1 files</title>
-    <meta name="description" content="A browser extension that turns a 3MF from any site into a Snapmaker U1 file, on your own device. For Bambu Studio, Creality Print, Anycubic Slicer Next, ElegooSlicer, Flash Studio, PrusaSlicer and QIDI Studio projects." />
+    <meta name="description" content="A browser extension that turns a 3MF from any site into a Snapmaker U1 file, on your own device. For Bambu Studio, OrcaSlicer, Creality Print, Anycubic Slicer Next, ElegooSlicer, Flash Studio, QIDI Studio and PrusaSlicer projects." />
     <link rel="icon" href="icon.png" />
     <link rel="stylesheet" href="style.css" />
   </head>
@@ -19,7 +19,7 @@
       <h1>Download a model the way you always do. Get a Snapmaker U1 file.</h1>
       <p class="lead">any2u1 is a browser extension. When a 3MF project finishes downloading, it offers to convert it for the Snapmaker U1, and does it on your device. Nothing is uploaded.</p>
 
-      <p>It reads projects saved by Bambu Studio, Creality Print, Anycubic Slicer Next, ElegooSlicer, Flash Studio, PrusaSlicer and QIDI Studio, on any site that offers a 3MF download.</p>
+      <p>It reads projects saved by Bambu Studio, OrcaSlicer, Creality Print, Anycubic Slicer Next, ElegooSlicer, Flash Studio, QIDI Studio and PrusaSlicer, on any site that offers a 3MF download.</p>
 
       <h2>How it works</h2>
       <ol class="steps">
@@ -38,6 +38,7 @@
         <li><strong>High-flow toolheads:</strong> mark each toolhead with the Liber High Flow Hotend.</li>
         <li><strong>Hardened steel nozzles,</strong> so Snapmaker Orca warns about abrasive filaments correctly.</li>
         <li><strong>Filament:</strong> Original keeps the creator's filaments exactly, names and settings. Snapmaker, Polymaker and Generic switch each filament to a preset Snapmaker Orca ships, with that preset's own settings, for uploads to Snapmaker Space, which checks filament names; colors and order stay. Polymaker switches each PLA to a Polymaker preset, for the 0.4 mm nozzle.</li>
+        <li><strong>Keep this file's print settings:</strong> a project opened in another slicer and saved again, as OrcaSlicer can do with a Bambu Studio project, can leave the creator's print settings unmarked, and the U1's tuned values are then used for them. Turn this on to keep the file's own walls, shells, infill, seams, supports and similar choices; speeds and accelerations stay at the U1's values and limits. It changes nothing on any other file. With it off, such a file's result offers to convert it again, keeping them.</li>
       </ul>
 
       <h2>What it asks for</h2>

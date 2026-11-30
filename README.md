@@ -4,7 +4,7 @@
 
 A browser extension that turns a 3MF project into a Snapmaker U1 file, on any site that offers a 3MF download. Download a model the way you always do, and it offers to convert it. The conversion runs entirely on your device.
 
-It reads projects saved by Bambu Studio, Creality Print, Anycubic Slicer Next, ElegooSlicer, Flash Studio, PrusaSlicer and QIDI Studio. It's built on the [any2orca](https://github.com/KuzuriAo/any2orca) library.
+It reads projects saved by Bambu Studio, OrcaSlicer, Creality Print, Anycubic Slicer Next, ElegooSlicer, Flash Studio, QIDI Studio and PrusaSlicer. It's built on the [any2orca](https://github.com/KuzuriAo/any2orca) library.
 
 It's tested on Chrome 158, Edge 158, Brave 1.99, Firefox ESR 153 and Firefox 161, and needs Firefox 153 or later, or Chrome or Edge 111 or later (or a Brave built on that Chromium or a later one). It's for desktop browsers: Firefox for Android has no downloads API for extensions, which any2u1 is built on.
 
@@ -21,12 +21,13 @@ Or build it and load it yourself, as below.
 | Slicer | Tested with |
 |---|---|
 | Bambu Studio | 2.8.4 |
+| OrcaSlicer | 2.5 |
 | Creality Print | 7.3 |
 | Anycubic Slicer Next | 2.0 |
 | ElegooSlicer | 1.5 |
 | Flash Studio | 1.7 |
-| PrusaSlicer | 2.9.6 and 2.9.7 |
 | QIDI Studio | 2.7.2 |
+| PrusaSlicer | 2.9.6 and 2.9.7 |
 
 A project from another slicer gets a message naming it, and nothing is converted.
 
@@ -100,7 +101,7 @@ The sites whose downloads get no offer. The **Not on** button beside an offer, w
 
 ### Default options
 
-<img width="560" alt="The Default options section: Snapmaker Orca version, Your U1's nozzle size, Layer height, High-flow toolheads, My nozzles are hardened steel, and Filament" src="docs/assets/settings-options.png" />
+<img width="560" alt="The Default options section: Snapmaker Orca version, Your U1's nozzle size, Layer height, High-flow toolheads, My nozzles are hardened steel, Filament, and Keep this file's print settings" src="docs/assets/settings-options.png" />
 
 The same options are under **Options** on the convert page, and a change in either place is kept for the next file.
 
@@ -112,6 +113,7 @@ The same options are under **Options** on the convert page, and a change in eith
 | **High-flow toolheads** | Tick each toolhead fitted with the Liber High Flow Hotend. It's used only when the file is made for a nozzle size with a high-flow profile, and the result says which toolheads it applied to. | None ticked |
 | **My nozzles are hardened steel** | The stock U1 0.4 mm nozzle is stainless steel. Tick this if you fitted hardened steel, so Snapmaker Orca warns about abrasive filaments correctly. It applies to files made for 0.4 mm nozzles. | Off |
 | **Filament** | Original (the default) keeps the creator's filaments exactly, names and settings. Snapmaker, Polymaker and Generic switch each filament to a preset Snapmaker Orca ships, with that preset's own settings, for uploads to Snapmaker Space, which checks filament names; colors and order stay. Polymaker switches each PLA to a Polymaker preset and every other filament the way Snapmaker does; Snapmaker Orca has Polymaker presets for the 0.4 mm nozzle only, so it can't be chosen for another size. The result says which filaments now use a preset's settings, and what that changed. | Original |
+| **Keep this file's print settings** | A project opened in another slicer and saved again can leave the creator's print settings unmarked: OrcaSlicer can do this to a Bambu Studio project. The U1's tuned values are then used for those settings, and a note on the result names what was replaced. Turn this on to keep the file's own walls, shells, infill, seams, supports and similar choices. Speeds and accelerations stay at the U1's values and limits either way. On any other file it changes nothing, and the result says so. With it off, such a file's result has **Convert again, keeping this file's print settings**, which converts that file again, without getting it a second time, and leaves the setting as it is. | Off |
 
 How the **Snapmaker Orca version** follows updates:
 

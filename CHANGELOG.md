@@ -1,5 +1,22 @@
 # any2u1
 
+## Unreleased
+
+Snapmaker Orca 2.4.2 is the newest version, and OrcaSlicer projects convert too.
+
+### Features
+
+- **OrcaSlicer** projects convert, tested with OrcaSlicer 2.5. any2u1 now reads projects saved by Bambu Studio, OrcaSlicer, Creality Print, Anycubic Slicer Next, ElegooSlicer, Flash Studio, QIDI Studio and PrusaSlicer.
+- **Keep this file's print settings,** a new option, off by default. A project opened in another slicer and saved again can leave the creator's print settings unmarked, as OrcaSlicer can do with a Bambu Studio project. By default the U1's tuned values are used for them, and a note names what was replaced. With the option on, the file's own walls, shells, infill, seams, supports and similar choices are kept; speeds and accelerations stay at the U1's values and limits. It changes nothing on any other file, and the result says so.
+- **Convert again, keeping this file's print settings,** under the notes of such a file converted with the option off. It converts that file again without getting it a second time, and leaves the option as it is.
+- **Copy a report** under a file that didn't convert also names the options it was converted with.
+
+### Converted files
+
+- Converts with any2orca 0.20.0 and any2orca-profiles 0.7.0, which add Snapmaker Orca 2.4.2 as the newest version. A new install starts on 2.4.2. A version you chose stays until you change it, and the extension says 2.4.2 is available.
+- On the 0.4 mm nozzle, Snapmaker renamed the filament presets in 2.4.2 ("Snapmaker PLA SnapSpeed @U1" is now "Snapmaker PLA SnapSpeed @U1 0.4 nozzle"), and files made for 2.4.2 use the new names.
+- With the Snapmaker or Polymaker filament option, files made for 2.4.2 use the presets Snapmaker added in it: a PETG gets Snapmaker PETG, for one, where it got Generic PETG before.
+
 ## 0.1.2
 
 The first version on Firefox Add-ons. The extension and the files it makes are the same as 0.1.1's.
