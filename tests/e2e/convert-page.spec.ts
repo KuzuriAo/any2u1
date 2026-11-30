@@ -28,6 +28,8 @@ test("the file picker hides nothing, since a 3MF can be saved with no extension"
 
 for (const name of [
   "bambu-studio-2.8.4.57-beta.3mf",
+  "orcaslicer-2.5.3-reset.3mf",
+  "orcaslicer-2.5.3-fresh-reset.3mf",
   "creality-print-7.3.0.6157-scene.3mf",
   "anycubic-slicer-next-2.0.0.3-scene.3mf",
   "elegoo-slicer-1.5.3.5-scene.3mf",
@@ -792,6 +794,7 @@ test("a failure offers a report that names no file or address, and copies it", a
   await page.locator(".failed .report-text summary").click();
   await expect(text).toContainText("Error: unsupported_slicer (SuperSlicer)");
   await expect(text).toContainText(`File size: ${other.byteLength} bytes`);
+  await expect(text).toContainText("Options: nozzle 0.4; Snapmaker Orca newest; filament names original; high flow none; hardened nozzles no; print settings changed\n");
   await expect(text).toContainText("Browser: Chrome");
   await expect(text).toContainText(`any2orca ${libraryVersion}`);
   const shown = (await text.textContent()) ?? "";

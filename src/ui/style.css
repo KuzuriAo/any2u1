@@ -114,6 +114,7 @@ footer button.link { color: var(--accent); }
 .fname { overflow-wrap: anywhere; }
 .was { color: var(--muted); overflow-wrap: anywhere; }
 .notes { margin: 0.5rem 0 0; font-size: 0.87rem; }
+.converted button.again { margin-top: 0.5rem; }
 .converted h3 { margin: 0.6rem 0 0.15rem; color: var(--muted); font-size: 0.8rem; font-weight: 600; }
 .notes h3 { margin-top: 0.45rem; }
 .notes h3:first-child { margin-top: 0; }

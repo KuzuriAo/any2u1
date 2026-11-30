@@ -1,10 +1,12 @@
 # Test files
 
-One small scene saved by each of the Bambu Studio family slicers the extension supports, a Bambu Studio project with nozzles of two sizes and a 2.85 mm filament, a Bambu Studio project with Polymaker filaments on seven plates, and five PrusaSlicer projects. They come from the any2orca library's test suite, which has the details of how each was made. A project from a slicer it can't convert is made in the tests, from the first PrusaSlicer file.
+One small scene saved by each of the Bambu Studio family slicers the extension supports (two OrcaSlicer saves), a Bambu Studio project with nozzles of two sizes and a 2.85 mm filament, a Bambu Studio project with Polymaker filaments on seven plates, and five PrusaSlicer projects. They come from the any2orca library's test suite, which has the details of how each was made. A project from a slicer it can't convert is made in the tests, from the first PrusaSlicer file.
 
 | File | Saved by |
 |---|---|
 | `bambu-studio-2.8.4.57-beta.3mf` | Bambu Studio 2.8.4.57 beta |
+| `orcaslicer-2.5.3-reset.3mf` | OrcaSlicer 2.5.3, saved again from a Bambu Studio file: its presets are named after that file and mark none of the creator's print settings as changed, though the file holds them (3 wall loops, concentric top surface, gyroid infill) |
+| `orcaslicer-2.5.3-fresh-reset.3mf` | OrcaSlicer 2.5.3 on an empty settings folder: the same scene, with the creator's changes still marked |
 | `bambu-studio-2.9.1.70-h3c-mixed.3mf` | Bambu Studio 2.9.1.70: the Bambu Lab H3C with nozzles of two sizes, filament 1 on a 0.2 mm nozzle and the others on 0.4 mm, and filament 3 a 2.85 mm TPU |
 | `bambu-studio-2.9.1.70-polymaker-prime-tower.3mf` | Bambu Studio 2.9.1.70: seven plates and six filaments, five of them Polymaker's (two PLAs, a PETG, an ABS and an ASA); plate 6 prints five filaments at the same height |
 | `creality-print-7.3.0.6157-scene.3mf` | Creality Print 7.3.0.6157 |

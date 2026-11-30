@@ -53,6 +53,17 @@ export const LAYER_HEIGHT_HELP =
 export const LAYER_HEIGHT_MATCH_HELP = "Choose a nozzle size to choose a layer height.";
 /** The Layer height option's first choice: nothing is sent, and the creator's layers stay. */
 export const KEEP_LAYERS = "Keep the creator's layers";
+/** The print settings option's label, the name the any2orca web app gives it. */
+export const PRINT_SETTINGS_LABEL = "Keep this file's print settings";
+/**
+ * Its help. The web app shows its switch only for such a project, and says so in the past tense; this setting is chosen
+ * before any file is, so it says when it applies. The last two sentences are the web app's own.
+ */
+export const PRINT_SETTINGS_HELP =
+  "A project saved again in another slicer can leave the creator's print settings unmarked. The U1's tuned values are then used for them, and the result's notes say so. Turn this on to keep the file's own walls, shells, infill, seams, supports and similar choices. It changes nothing on any other file. Speeds and accelerations stay at the U1's values and limits either way.";
+/** Which of a file's print settings are taken, as the library names it: "changed" (the default) or "file". */
+export type PrintSettings = "changed" | "file";
+
 /** A layer height can't be more than this; the library refuses more. Only keeps a stored value sane: the catalog's list decides. */
 const MAX_LAYER_HEIGHT = 10;
 
@@ -130,6 +141,8 @@ export type ConvertSettings = {
   highFlowToolheads: Toolheads;
   hardenedNozzles: boolean;
   filamentNames: FilamentNames;
+  /** "file" keeps a re-saved project's unmarked print settings; the library changes nothing for any other file. */
+  printSettings: PrintSettings;
 };
 
 export type Settings = {
@@ -151,7 +164,7 @@ export function defaultSettings(): Settings {
     offerStyle: "window",
     quietSites: [],
     askWhereToSave: false,
-    convert: { snapmakerOrcaVersion: null, nozzle: DEFAULT_NOZZLE_SIZE, layerHeight: null, highFlowToolheads: [false, false, false, false], hardenedNozzles: false, filamentNames: "original" },
+    convert: { snapmakerOrcaVersion: null, nozzle: DEFAULT_NOZZLE_SIZE, layerHeight: null, highFlowToolheads: [false, false, false, false], hardenedNozzles: false, filamentNames: "original", printSettings: "changed" },
   };
 }
 
@@ -186,6 +199,7 @@ export function parseSettings(stored: unknown): Settings {
       highFlowToolheads: isToolheads(convert.highFlowToolheads) ? convert.highFlowToolheads : defaults.convert.highFlowToolheads,
       hardenedNozzles: convert.hardenedNozzles === true,
       filamentNames: FILAMENT_NAMES.find((choice) => choice === convert.filamentNames) ?? "original",
+      printSettings: convert.printSettings === "file" ? "file" : "changed",
     },
   };
 }
@@ -207,6 +221,7 @@ export function convertOptions(convert: ConvertSettings, releases: readonly stri
     highFlowHotends: highFlowSupported && convert.highFlowToolheads.some(Boolean) ? [...convert.highFlowToolheads] : false,
     hardenedNozzles: convert.hardenedNozzles,
     ...(convert.filamentNames === "original" ? {} : { filamentComplianceMode: convert.filamentNames }),
+    printSettings: convert.printSettings,
   };
 }
 

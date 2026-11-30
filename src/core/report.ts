@@ -5,6 +5,8 @@
  * can name something inside the file).
  */
 
+import type { ConvertSettings } from "./settings";
+
 /** Where a report goes: a new issue on the project's tracker, with the bug report form. */
 export const REPORT_PROBLEM_URL = "https://github.com/KuzuriAo/any2u1/issues/new?template=bug_report.yml";
 
@@ -14,6 +16,8 @@ export type ReportFacts = {
   slicer?: string;
   size?: number;
   site?: string | null;
+  /** The options the file was converted with. */
+  convert?: ConvertSettings;
   browser: string;
   extensionVersion: string;
   libraryVersion: string;
@@ -38,9 +42,30 @@ export function failureReport(facts: ReportFacts): string {
     `Browser: ${clean(facts.browser)}`,
     ...(facts.site ? [`Site: ${clean(facts.site)}`] : []),
     ...(typeof facts.size === "number" ? [`File size: ${facts.size} bytes`] : []),
+    ...(facts.convert ? [`Options: ${optionsLine(facts.convert)}`] : []),
     versions(facts),
   ];
   return lines.join("\n");
+}
+
+/** "1, 2 and 3". */
+const list = (items: readonly number[]) => (items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
+
+/**
+ * The options, in the words and order of the library's own problem report, so a report reads the same from either. From
+ * the parsed settings only, so it holds nothing from a file or a page.
+ */
+export function optionsLine(convert: ConvertSettings): string {
+  const toolheads = convert.highFlowToolheads.flatMap((on, index) => (on ? [index + 1] : []));
+  return [
+    `nozzle ${convert.nozzle}`,
+    `Snapmaker Orca ${convert.snapmakerOrcaVersion ?? "newest"}`,
+    `filament names ${convert.filamentNames}`,
+    `high flow ${toolheads.length > 0 ? `toolheads ${list(toolheads)}` : "none"}`,
+    `hardened nozzles ${convert.hardenedNozzles ? "yes" : "no"}`,
+    `print settings ${convert.printSettings}`,
+    ...(convert.layerHeight !== null ? [`layer height ${Number(convert.layerHeight.toFixed(3))} mm`] : []),
+  ].join("; ");
 }
 
 /** Just the environment, for the settings page. */

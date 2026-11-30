@@ -10,7 +10,7 @@ import { deliveryOf, type Delivery } from "../core/recognize";
 import { activeRelease } from "../core/releases";
 import { madeForText } from "../core/result";
 import { layerHeightText, settleConvert, type ConvertSettings } from "../core/settings";
-import { convertFile, listReleases, optionChoices, stopConverting, type Converted, type Outcome } from "./engine";
+import { closeKept, convertFile, listReleases, optionChoices, stopConverting, type ConvertAgain, type Converted, type Outcome, type Step } from "./engine";
 import { button, el, need } from "./dom";
 import { releaseFor, renderOptions } from "./optionsForm";
 import { pickFiles } from "./picker";
@@ -194,11 +194,24 @@ function filamentList(filaments: Converted["filaments"]): HTMLElement | null {
   }));
 }
 
+/** Under the notes of a project saved again with its print settings unmarked: the same file converted with them kept. */
+const AGAIN_LABEL = "Convert again, keeping this file's print settings";
+
+function againButton(again: ConvertAgain, source: string, site: string | null): HTMLButtonElement {
+  const element = button(AGAIN_LABEL, () => {
+    element.remove();
+    void inTurn(() => converting(source, site, (_, onStep) => again.run(onStep).then((outcome) => [outcome])));
+  }, "again");
+  // Gone with the project, once another file starts converting or the results are cleared.
+  again.onClosed(() => element.remove());
+  return element;
+}
+
 function showOutcome(outcome: Outcome, site: string | null = null, ask = false): boolean {
   resultsSection.hidden = false;
   if ("error" in outcome) {
-    // Stopping is the user's own choice, so there's nothing to report.
-    const report = outcome.code === "stopped" ? null : reportBlock(failureReport({ code: outcome.code, slicer: outcome.slicer, size: outcome.size, site, ...environment() }), "Copy a report");
+    // Stopping is the user's own choice, and a result that can't convert again has said why, so there's nothing to report.
+    const report = outcome.code === "stopped" || outcome.code === "closed" ? null : reportBlock(failureReport({ code: outcome.code, slicer: outcome.slicer, size: outcome.size, site, convert: outcome.convert, ...environment() }), "Copy a report");
     results.append(el("li", { class: "failed" }, el("strong", {}, displayName(outcome.source)), el("p", {}, outcome.error), report));
     return false;
   }
@@ -212,6 +225,7 @@ function showOutcome(outcome: Outcome, site: string | null = null, ask = false):
       el("h3", {}, group.title),
       el("ul", {}, ...group.notes.map((note) => el("li", {}, note))),
     ])),
+    outcome.again && againButton(outcome.again, outcome.source, site),
     // A heading of its own, so the filaments don't read as part of the last topic's notes.
     outcome.filaments.length > 0 && el("h3", {}, "Filaments"),
     filamentList(outcome.filaments));
@@ -224,12 +238,21 @@ function showOutcome(outcome: Outcome, site: string | null = null, ask = false):
 /** "unsupported" means a readable project from a slicer the library doesn't convert: another copy of it won't help. */
 type Result = "converted" | "unsupported" | "stopped" | "failed";
 
-/**
- * Converts now; the caller has its turn. While it runs, the line says which step it is on and how long it has been going,
- * so that a long one is seen to be alive. `report` gets the same words, for the row of a waiting download.
- */
-async function convertNow(name: string, bytes: Uint8Array, site: string | null, report?: (message: string) => void): Promise<Result> {
+/** Converts now; the caller has its turn. */
+function convertNow(name: string, bytes: Uint8Array, site: string | null, report?: (message: string) => void): Promise<Result> {
   const size = bytes.byteLength;
+  return converting(name, site, async (convert, onStep) => {
+    const outcomes = await convertFile(name, bytes, convert, onStep);
+    return outcomes.length > 0 ? outcomes : [{ source: name, error: "This zip has no 3MF file inside.", code: "zip_no_3mf", size }];
+  }, report);
+}
+
+/**
+ * Runs `work` with the stored options and shows what came of it. While it runs, the line says which step it is on and
+ * how long it has been going, so that a long one is seen to be alive. `report` gets the same words, for the row of a
+ * waiting download.
+ */
+async function converting(name: string, site: string | null, work: (convert: ConvertSettings, onStep: Step) => Promise<Outcome[]>, report?: (message: string) => void): Promise<Result> {
   const shown = displayName(name);
   const started = Date.now();
   let step = "Starting";
@@ -244,12 +267,11 @@ async function convertNow(name: string, bytes: Uint8Array, site: string | null, 
   const clock = setInterval(update, 1000);
   try {
     const settings = await loadSettings();
-    const outcomes = await convertFile(name, bytes, settings.convert, (text) => {
+    const outcomes = await work(settings.convert, (text) => {
       step = text;
       update();
     });
     const converted = outcomes.map((outcome) => showOutcome(outcome, site, settings.askWhereToSave)).some(Boolean);
-    if (outcomes.length === 0) showOutcome({ source: name, error: "This zip has no 3MF file inside.", code: "zip_no_3mf", size }, site);
     if (converted) return "converted";
     const codes = outcomes.map((outcome) => ("code" in outcome ? outcome.code : undefined));
     if (codes.includes("stopped")) return "stopped";
@@ -465,6 +487,7 @@ manualPicker.addEventListener("change", () => {
 need("#choose").addEventListener("click", () => void pickFiles(manualPicker).then(convertPicked));
 // Results are only what this page has shown: clearing them removes nothing saved, and a save still in progress carries on.
 need("#clear-results").addEventListener("click", () => {
+  closeKept();
   results.replaceChildren();
   resultsSection.hidden = true;
   need("#open-tip").hidden = true;

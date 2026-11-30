@@ -21,6 +21,8 @@ import {
   polymakerOffered,
   polymakerReason,
   polymakerSizesFrom,
+  PRINT_SETTINGS_HELP,
+  PRINT_SETTINGS_LABEL,
   settleConvert,
   type OptionChoices,
 } from "../../src/core/settings";
@@ -38,12 +40,12 @@ describe("parseSettings", () => {
       enabled: false,
       offerStyle: "badge",
       quietSites: ["a.example", "a.example", 4, "", "x".repeat(300)],
-      convert: { snapmakerOrcaVersion: "../../x", nozzle: "0.5", layerHeight: "0.2", highFlowToolheads: [true, false], hardenedNozzles: 1, filamentNames: "other" },
+      convert: { snapmakerOrcaVersion: "../../x", nozzle: "0.5", layerHeight: "0.2", highFlowToolheads: [true, false], hardenedNozzles: 1, filamentNames: "other", printSettings: "all" },
     });
     expect(parsed).toEqual({ ...defaultSettings(), enabled: false, offerStyle: "badge", quietSites: ["a.example"] });
   });
   it("keeps a well-formed choice", () => {
-    const convert = { snapmakerOrcaVersion: "2.4.0", nozzle: "0.6", layerHeight: 0.18, highFlowToolheads: [true, false, false, true], hardenedNozzles: true, filamentNames: "snapmaker" };
+    const convert = { snapmakerOrcaVersion: "2.4.0", nozzle: "0.6", layerHeight: 0.18, highFlowToolheads: [true, false, false, true], hardenedNozzles: true, filamentNames: "snapmaker", printSettings: "file" };
     expect(parseSettings({ convert }).convert).toEqual(convert);
     for (const filamentNames of FILAMENT_NAMES) expect(parseSettings({ convert: { filamentNames } }).convert.filamentNames).toBe(filamentNames);
   });
@@ -111,12 +113,12 @@ describe("the nozzle size", () => {
 describe("convertOptions", () => {
   const releases = ["2.4.1", "2.4.0"];
   it("asks for nothing extra by default, and for 0.4 mm nozzles", () => {
-    expect(convertOptions(defaultSettings().convert, releases)).toEqual({ nozzle: "0.4", highFlowHotends: false, hardenedNozzles: false });
+    expect(convertOptions(defaultSettings().convert, releases)).toEqual({ nozzle: "0.4", highFlowHotends: false, hardenedNozzles: false, printSettings: "changed" });
   });
   it("passes each choice on", () => {
     expect(
-      convertOptions({ snapmakerOrcaVersion: "2.4.0", nozzle: "0.6", layerHeight: 0.18, highFlowToolheads: [true, false, false, false], hardenedNozzles: true, filamentNames: "generic" }, releases, true, [0.18, 0.24, 0.3]),
-    ).toEqual({ snapmakerOrcaVersion: "2.4.0", nozzle: "0.6", layerHeight: 0.18, highFlowHotends: [true, false, false, false], hardenedNozzles: true, filamentComplianceMode: "generic" });
+      convertOptions({ snapmakerOrcaVersion: "2.4.0", nozzle: "0.6", layerHeight: 0.18, highFlowToolheads: [true, false, false, false], hardenedNozzles: true, filamentNames: "generic", printSettings: "file" }, releases, true, [0.18, 0.24, 0.3]),
+    ).toEqual({ snapmakerOrcaVersion: "2.4.0", nozzle: "0.6", layerHeight: 0.18, highFlowHotends: [true, false, false, false], hardenedNozzles: true, filamentComplianceMode: "generic", printSettings: "file" });
     expect(convertOptions({ ...defaultSettings().convert, filamentNames: "polymaker" }, releases).filamentComplianceMode).toBe("polymaker");
     expect(convertOptions({ ...defaultSettings().convert, nozzle: "match" }, releases).nozzle).toBe("match");
   });
@@ -124,6 +126,33 @@ describe("convertOptions", () => {
     expect(convertOptions({ ...defaultSettings().convert, snapmakerOrcaVersion: "1.0.0" }, releases).snapmakerOrcaVersion).toBe("2.4.0");
     expect(convertOptions({ ...defaultSettings().convert, snapmakerOrcaVersion: "9.0.0" }, releases).snapmakerOrcaVersion).toBe("2.4.1");
     expect(convertOptions({ ...defaultSettings().convert, snapmakerOrcaVersion: "1.0.0" }, [])).not.toHaveProperty("snapmakerOrcaVersion");
+  });
+});
+
+describe("the print settings option", () => {
+  it("is off by default, labeled and explained as decided", () => {
+    expect(defaultSettings().convert.printSettings).toBe("changed");
+    expect(parseSettings({ convert: {} }).convert.printSettings).toBe("changed");
+    expect(PRINT_SETTINGS_LABEL).toBe("Keep this file's print settings");
+    expect(PRINT_SETTINGS_HELP).toBe(
+      "A project saved again in another slicer can leave the creator's print settings unmarked. The U1's tuned values are then used for them, and the result's notes say so. Turn this on to keep the file's own walls, shells, infill, seams, supports and similar choices. It changes nothing on any other file. Speeds and accelerations stay at the U1's values and limits either way.",
+    );
+  });
+  it("keeps on and off through a store and read back", () => {
+    for (const printSettings of ["file", "changed"] as const) {
+      const parsed = parseSettings({ convert: { printSettings } });
+      expect(parsed.convert.printSettings).toBe(printSettings);
+      expect(parseSettings(JSON.parse(JSON.stringify(parsed)))).toEqual(parsed);
+    }
+  });
+  it("is off for anything else stored, and nothing else changes", () => {
+    for (const stored of ["File", "FILE", " file", "file ", "all", "", "true", true, 1, null, ["file"], { mode: "file" }, "<img>"]) {
+      expect(parseSettings({ convert: { printSettings: stored } }), JSON.stringify(stored)).toEqual(defaultSettings());
+    }
+  });
+  it("is sent as the library names it, on and off", () => {
+    expect(convertOptions({ ...defaultSettings().convert, printSettings: "file" }, ["2.4.2"]).printSettings).toBe("file");
+    expect(convertOptions(defaultSettings().convert, ["2.4.2"]).printSettings).toBe("changed");
   });
 });
 

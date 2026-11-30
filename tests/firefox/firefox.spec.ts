@@ -4,7 +4,7 @@
 import { convert } from "any2orca";
 import { bundledProfileSource } from "any2orca/node";
 import { expect, test } from "@playwright/test";
-import { zipSync } from "fflate";
+import { strFromU8, unzipSync, zipSync } from "fflate";
 import { fixture, longNamesProject, plateNotesProject, POLYMAKER, SAMPLE, sha256, sharedToolheadProject, thinLayersProject } from "../shared/fixtures";
 import { FILAMENT_ROWS, LAYOUTS, type FilamentRows } from "../shared/layout";
 import { startSiteServer, type SiteServer } from "../shared/site";
@@ -357,6 +357,48 @@ test("the Layer height option lists the nozzle size's heights and follows the si
   await page.evaluate(choose("#nozzle-size", "match"));
   expect(await page.evaluate<string[]>(optionTexts("#layer-height"))).toEqual(["Keep the creator's layers"]);
   expect(await page.evaluate<boolean>(`document.querySelector("#layer-height").disabled`)).toBe(true);
+});
+
+/** The three settings the shared scene sets by hand, as a converted file has them. */
+function sceneSettings(file: Buffer): string[] {
+  const settings = JSON.parse(strFromU8(unzipSync(new Uint8Array(file))["Metadata/project_settings.config"]!)) as Record<string, string>;
+  return [settings.wall_loops!, settings.top_surface_pattern!, settings.sparse_infill_pattern!];
+}
+const resultNotes = (nth: number) => `[...document.querySelectorAll(".converted")[${nth}].querySelectorAll(".notes li")].map((li) => li.textContent)`;
+
+test("Keep this file's print settings persists, and a project saved again in OrcaSlicer converts as the library does, then again from its result keeping them", async () => {
+  const resaved = "orcaslicer-2.5.3-reset.3mf";
+  const page = await firefox.open("convert.html");
+  await page.until(`document.querySelector("#keep-print-settings") !== null`);
+  expect(await page.evaluate<boolean>(`document.querySelector("#keep-print-settings").checked`)).toBe(false);
+  await page.evaluate(`(document.querySelector("#keep-print-settings").click(), true)`);
+  await page.until(storedConvert(`convert.printSettings === "file"`));
+  const settings = await firefox.open("settings.html");
+  await settings.until(`document.querySelector("#keep-print-settings")?.checked === true`);
+  await settings.evaluate(`(document.querySelector("#keep-print-settings").click(), true)`);
+  await settings.until(storedConvert(`convert.printSettings === "changed"`));
+  await page.until(`document.querySelector("#keep-print-settings")?.checked === false`);
+
+  await page.setFiles("#file", [{ name: resaved, bytes: fixture(resaved) }], "#choose");
+  const output = resaved.replace(/\.3mf$/, "_U1.3mf");
+  await page.until(`document.querySelector(".converted strong")?.textContent === ${JSON.stringify(output)}`);
+  const plain = await convert(fixture(resaved), { profiles: bundledProfileSource() });
+  expect(await page.evaluate<string[]>(resultNotes(0))).toEqual(plain.report.notes.map((note) => note.text));
+  const saved = await firefox.savedFile(output);
+  expect(sha256(saved)).toBe(sha256(plain.output));
+  expect(sceneSettings(saved)[0]).toBe("2");
+
+  expect(await page.evaluate<string>(`document.querySelector(".converted button.again").textContent`)).toBe("Convert again, keeping this file's print settings");
+  await page.click(".converted button.again");
+  // Firefox numbers the second file of a name without a space, where Chrome puts one.
+  const second = output.replace(/\.3mf$/, "(1).3mf");
+  await page.until(`document.querySelectorAll(".converted strong")[1]?.textContent === ${JSON.stringify(second)}`);
+  const kept = await convert(fixture(resaved), { profiles: bundledProfileSource(), printSettings: "file" });
+  expect(await page.evaluate<string[]>(resultNotes(1))).toEqual(kept.report.notes.map((note) => note.text));
+  const keptFile = await firefox.savedFile(second);
+  expect(sha256(keptFile)).toBe(sha256(kept.output));
+  expect(sceneSettings(keptFile)).toEqual(["3", "concentric", "gyroid"]);
+  expect(await page.evaluate<number>(`document.querySelectorAll("button.again").length`)).toBe(0);
 });
 
 test("Polymaker among the Filament choices gives the library's file, and can't be chosen for a nozzle size it has no presets for", async () => {

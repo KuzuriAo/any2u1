@@ -14,6 +14,8 @@ import {
   NOZZLE_SIZES,
   polymakerOffered,
   polymakerReason,
+  PRINT_SETTINGS_HELP,
+  PRINT_SETTINGS_LABEL,
   settleConvert,
   type ConvertSettings,
   type FilamentNames,
@@ -134,6 +136,12 @@ export function renderOptions(
     save((c) => (c.filamentNames = filament.value as FilamentNames));
   });
 
+  const keepPrintSettings = el("input", { type: "checkbox", id: "keep-print-settings", checked: convert.printSettings === "file" });
+  keepPrintSettings.addEventListener("change", () => {
+    const value = keepPrintSettings.checked ? "file" : "changed";
+    save((c) => (c.printSettings = value));
+  });
+
   /**
    * Draws what depends on the nozzle size and the version, from the form's own values: the layer heights to choose from,
    * and whether Polymaker can be chosen. A height or a Polymaker choice the new size doesn't have goes back to its
@@ -187,5 +195,8 @@ export function renderOptions(
       filamentChoice,
       polymakerWhy,
       el("ul", { class: "help choices" }, ...FILAMENT_NAMES.map((choice) => el("li", {}, el("strong", {}, FILAMENT_CHOICES[choice].label), ": ", FILAMENT_HELP[choice])))),
+    el("div", { class: "field" },
+      el("label", { class: "check" }, keepPrintSettings, PRINT_SETTINGS_LABEL),
+      el("p", { class: "help" }, PRINT_SETTINGS_HELP)),
   );
 }

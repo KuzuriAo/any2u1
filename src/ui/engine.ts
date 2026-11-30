@@ -3,7 +3,7 @@
  * The converter, in a Web Worker on the extension's page (a service worker can't start one). The
  * profile catalog is inside the extension, so converting makes no request beyond the extension's own files.
  */
-import { createConverterWorker, type ConverterWorker } from "any2orca/worker";
+import { createConverterWorker, type ConverterWorker, type WorkerConvertOptions, type WorkerProject } from "any2orca/worker";
 import type { ReportFilament } from "any2orca";
 import ConverterWorkerScript from "any2orca/worker-entry?worker";
 import { MAX_FILES_IN_ZIP, MAX_INPUT_BYTES } from "../core/limits";
@@ -29,13 +29,22 @@ export type Converted = {
   alreadyU1: boolean;
   /** Every note the library gives, once, in its order, under a heading for each topic. */
   notes: NoteGroup[];
+  /** For a project saved again with its print settings unmarked, converted without them: the same file with them kept. */
+  again?: ConvertAgain;
 };
-/** `code` is the library's error code, or this extension's own for a failure it found itself. `slicer` goes with `unsupported_slicer`. */
-export type Failed = { source: string; error: string; code?: string; slicer?: string; size?: number };
+
+/**
+ * Converts a result's file again, keeping its print settings, from the project still open in the worker: nothing is
+ * fetched or read again. `onClosed` is told when the project closes and this can't run any more, at once if it has.
+ */
+export type ConvertAgain = { run: (onStep: Step) => Promise<Outcome>; onClosed: (listener: () => void) => void };
+/** `code` is the library's error code, or this extension's own for a failure it found itself. `slicer` goes with `unsupported_slicer`. `convert`: the options it was converted with. */
+export type Failed = { source: string; error: string; code?: string; slicer?: string; size?: number; convert?: ConvertSettings };
 export type Outcome = Converted | Failed;
 
 const CRASHED = "The conversion stopped, most likely because the browser ran out of memory for this file.";
 const STOPPED = "Stopped before it finished. Nothing was saved for this file.";
+const CLOSED = "This file is no longer open here, so it can't be converted again from its result. Turn on \"Keep this file's print settings\" in the options, and convert the file again.";
 
 let worker: ConverterWorker | null = null;
 let crashed: ((error: Error) => void) | null = null;
@@ -55,8 +64,50 @@ function start(): ConverterWorker {
   return worker;
 }
 
+/**
+ * The one project left open after converting, for its result to convert again. One at most, so the worker holds no more
+ * than a conversion needs: it closes when the next conversion starts, when the results are cleared, and with the worker.
+ */
+let kept: { project: WorkerProject; closed: Array<() => void> } | null = null;
+
+/** Closes the project kept for converting again, if there is one, and its result stops offering it. */
+export function closeKept(): void {
+  const entry = kept;
+  if (!entry) return;
+  kept = null;
+  for (const listener of entry.closed) listener();
+  // An ended worker took the project with it, and refuses the call at once.
+  void entry.project.close().catch(() => {});
+}
+
+/** Keeps `project` open for one more conversion, `convertKept`, which closes it. Any project kept before is closed. */
+function keepOpen(source: string, size: number, convert: ConvertSettings, project: WorkerProject, convertKept: (onStep: Step) => Promise<Converted>): ConvertAgain {
+  closeKept();
+  const entry: NonNullable<typeof kept> = { project, closed: [] };
+  kept = entry;
+  return {
+    run: async (onStep) => {
+      if (kept !== entry) return { source, error: CLOSED, code: "closed", size };
+      // This conversion has it now: nothing else closes it in the meantime.
+      kept = null;
+      try {
+        return await convertKept(onStep);
+      } catch (error) {
+        return failure(source, error, size, convert);
+      } finally {
+        await guarded(project.close()).catch(() => {});
+      }
+    },
+    onClosed: (listener) => {
+      if (kept === entry) entry.closed.push(listener);
+      else listener();
+    },
+  };
+}
+
 /** Ends the worker: the call in progress fails with `message`, and the next call starts a new worker. */
 function end(message: string): void {
+  closeKept();
   crashed?.(new Error(message));
   crashed = null;
   worker?.terminate();
@@ -103,7 +154,7 @@ export function optionChoices(release: string): Promise<OptionChoices | undefine
   return pending;
 }
 
-function failure(source: string, error: unknown, size: number): Failed {
+function failure(source: string, error: unknown, size: number, convert: ConvertSettings): Failed {
   const { code, slicer } = (error ?? {}) as { code?: unknown; slicer?: unknown };
   const message = error instanceof Error ? error.message : "Something went wrong.";
   return {
@@ -112,6 +163,7 @@ function failure(source: string, error: unknown, size: number): Failed {
     size,
     code: typeof code === "string" ? code : message === CRASHED ? "worker_stopped" : message === STOPPED ? "stopped" : "unknown",
     ...(typeof slicer === "string" ? { slicer } : {}),
+    convert,
   };
 }
 
@@ -120,10 +172,14 @@ const isU1File = (printerModel: string | null, sourceVendor: string) => sourceVe
 /** Told what a conversion is doing, in words: the library reports four stages, and the page adds its own. */
 export type Step = (text: string) => void;
 
-async function convertOne(source: string, bytes: Uint8Array, convert: ConvertSettings, releases: readonly string[], onStep: Step): Promise<Converted> {
+/** `keepable`: when the file converts differently with its print settings kept, its project may stay open for that. */
+async function convertOne(source: string, bytes: Uint8Array, convert: ConvertSettings, releases: readonly string[], onStep: Step, keepable = false): Promise<Converted> {
   const converter = start();
+  // Read before the worker takes the bytes over.
+  const size = bytes.byteLength;
   onStep("Opening the project");
   const { project, inspection } = await guarded(converter.open(bytes, { transfer: true }));
+  let stayOpen = false;
   try {
     const release = activeRelease(convert.snapmakerOrcaVersion, releases);
     const releaseOption = release ? { snapmakerOrcaVersion: release } : {};
@@ -136,23 +192,31 @@ async function convertOne(source: string, bytes: Uint8Array, convert: ConvertSet
     const highFlowSupported = matched?.highFlowSupported ?? false;
     // The layer heights of the size this file is made for: a chosen height is sent only if that size has it.
     const layerHeights = matched ? (layerHeightsBySize(profiles)[matched.nozzleDiameter] ?? []) : [];
-    const { output, report } = await guarded(project.convert({ ...convertOptions(convert, releases, highFlowSupported, layerHeights), onProgress: (stage) => onStep(stageText(stage)) }));
-    // What the library made it for, which is what the result says.
-    const nozzle = report.nozzle?.size ?? report.profile.nozzleDiameter;
-    return {
-      source,
-      name: outputName(source),
-      output,
-      profile: report.profile.displayName,
-      nozzle,
-      filaments: report.filaments,
-      orcaVersion: release,
-      printer: describePrinter(convert, nozzle, highFlowSupported),
-      alreadyU1: isU1File(inspection.printerModel, inspection.sourceVendor),
-      notes: noteGroups(report.notes),
+    const make = async (options: WorkerConvertOptions, step: Step): Promise<Converted> => {
+      const { output, report } = await guarded(project.convert({ ...options, onProgress: (stage) => step(stageText(stage)) }));
+      // What the library made it for, which is what the result says.
+      const nozzle = report.nozzle?.size ?? report.profile.nozzleDiameter;
+      return {
+        source,
+        name: outputName(source),
+        output,
+        profile: report.profile.displayName,
+        nozzle,
+        filaments: report.filaments,
+        orcaVersion: release,
+        printer: describePrinter(convert, nozzle, highFlowSupported),
+        alreadyU1: isU1File(inspection.printerModel, inspection.sourceVendor),
+        notes: noteGroups(report.notes),
+      };
     };
+    const options = convertOptions(convert, releases, highFlowSupported, layerHeights);
+    const result = await make(options, onStep);
+    // Only a project saved again with its print settings unmarked converts differently with them kept, and opening it says so.
+    if (!keepable || inspection.printSettingsUnmarked !== true || options.printSettings === "file") return result;
+    stayOpen = true;
+    return { ...result, again: keepOpen(source, size, { ...convert, printSettings: "file" }, project, (step) => make({ ...options, printSettings: "file" }, step)) };
   } finally {
-    await guarded(project.close()).catch(() => {});
+    if (!stayOpen) await guarded(project.close()).catch(() => {});
   }
 }
 
@@ -161,13 +225,15 @@ export async function convertFile(name: string, bytes: Uint8Array, convert: Conv
   // The worker takes over a file's memory, which leaves its length at 0, so sizes are read before the hand-over.
   const size = bytes.byteLength;
   if (size > MAX_INPUT_BYTES) return [{ source: name, error: "This file is too large to convert in a browser: the limit is 1 GB.", code: "input_too_large", size }];
+  closeKept();
   try {
     const releases = await listReleases();
     // Unpacking twice is wasted work on a large 3MF, so only a file that may be a zip is checked for one. The bytes are
     // copied to the worker, not moved: when the file isn't a bundle (null), the same bytes are opened next.
     if (!is3mfName(name)) onStep("Looking inside the file");
     const nested = is3mfName(name) ? null : await guarded(start().unwrapBundle(bytes));
-    if (nested === null) return [await convertOne(name, bytes, convert, releases, onStep)];
+    // One project at a time stays open to convert again, so only a single file's result offers it.
+    if (nested === null) return [await convertOne(name, bytes, convert, releases, onStep, true)];
     const projects = nested.filter((entry) => !entry.name.startsWith("._"));
     if (projects.length > MAX_FILES_IN_ZIP) return [{ source: name, error: `This zip holds ${projects.length} 3MF files; the limit is ${MAX_FILES_IN_ZIP}.`, code: "zip_too_many_files", size }];
     const outcomes: Outcome[] = [];
@@ -175,14 +241,14 @@ export async function convertFile(name: string, bytes: Uint8Array, convert: Conv
       const entrySize = entry.bytes.byteLength;
       const which = projects.length > 1 ? `File ${index + 1} of ${projects.length} · ` : "";
       try {
-        outcomes.push(await convertOne(entry.name, entry.bytes, convert, releases, (text) => onStep(which + text)));
+        outcomes.push(await convertOne(entry.name, entry.bytes, convert, releases, (text) => onStep(which + text), projects.length === 1));
       } catch (error) {
-        outcomes.push(failure(entry.name, error, entrySize));
+        outcomes.push(failure(entry.name, error, entrySize, convert));
         if (error instanceof Error && (error.message === CRASHED || error.message === STOPPED)) break;
       }
     }
     return outcomes;
   } catch (error) {
-    return [failure(name, error, size)];
+    return [failure(name, error, size, convert)];
   }
 }
