@@ -180,6 +180,7 @@ describe("site metadata and structured data", () => {
     for (const page of PAGES) {
       const html = readSite(page.file);
       expect(html, `${page.file} must not link to privacy.html`).not.toContain("privacy.html");
+      expect(html, `${page.file} must not link to the page with a relative ./ (use /)`).not.toContain('href="./"');
 
       const anchors = tags(html, "a");
       const privacyLinks = anchors.filter((a) => a.href === "/privacy");
