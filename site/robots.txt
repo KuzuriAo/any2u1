@@ -1,0 +1,6 @@
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+Disallow: /samples/
+
+Sitemap: https://any2u1.kuzuriao.com/sitemap.xml

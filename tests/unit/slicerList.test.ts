@@ -16,7 +16,7 @@ const starts = (text: string) => count(text, `${SLICERS[0]}, `);
 
 const places: Array<{ file: string; closing: "and" | "or"; times: number }> = [
   { file: "README.md", closing: "and", times: 1 },
-  { file: "site/index.html", closing: "and", times: 2 },
+  { file: "site/index.html", closing: "and", times: 5 },
   { file: "convert.html", closing: "or", times: 1 },
 ];
 
@@ -40,5 +40,22 @@ describe("the supported slicers", () => {
     const table = read("README.md").split("## Supported slicers")[1]?.split("\n## ")[0] ?? "";
     const rows = table.split("\n").filter((line) => line.startsWith("| ")).slice(1);
     expect(rows.map((row) => row.split("|")[1]?.trim())).toEqual(SLICERS);
+  });
+
+  it("site/index.html JSON-LD description and featureList name all of them, in order", () => {
+    const html = read("site/index.html");
+    const blocks = [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].map(
+      (match) => JSON.parse(match[1] ?? "") as { "@type"?: string; description?: string; featureList?: string[] },
+    );
+    const app = blocks.find((block) => block["@type"] === "SoftwareApplication");
+    expect(app, "site/index.html must contain a SoftwareApplication JSON-LD block").toBeDefined();
+
+    const description = app?.description ?? "";
+    expect(description).toContain(sentences("and"));
+    expect(starts(description)).toBe(1);
+
+    const features = (app?.featureList ?? []).join("\n");
+    expect(features).toContain(sentences("and"));
+    expect(starts(features)).toBe(1);
   });
 });

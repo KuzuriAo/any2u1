@@ -6,14 +6,95 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>any2u1: 3MF downloads into Snapmaker U1 files</title>
     <meta name="description" content="A browser extension that turns a 3MF from any site into a Snapmaker U1 file, on your own device. For Bambu Studio, OrcaSlicer, Creality Print, Anycubic Slicer Next, ElegooSlicer, Flash Studio, QIDI Studio and PrusaSlicer projects." />
+    <link rel="canonical" href="https://any2u1.kuzuriao.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="any2u1" />
+    <meta property="og:title" content="any2u1: 3MF downloads into Snapmaker U1 files" />
+    <meta property="og:description" content="A browser extension that turns a 3MF from any site into a Snapmaker U1 file, on your own device. For Bambu Studio, OrcaSlicer, Creality Print, Anycubic Slicer Next, ElegooSlicer, Flash Studio, QIDI Studio and PrusaSlicer projects." />
+    <meta property="og:url" content="https://any2u1.kuzuriao.com/" />
+    <meta name="twitter:card" content="summary" />
     <link rel="icon" href="icon.png" />
     <link rel="stylesheet" href="style.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "any2u1",
+        "url": "https://any2u1.kuzuriao.com/",
+        "description": "A browser extension that turns a 3MF from any site into a Snapmaker U1 file, on your own device. For Bambu Studio, OrcaSlicer, Creality Print, Anycubic Slicer Next, ElegooSlicer, Flash Studio, QIDI Studio and PrusaSlicer projects.",
+        "applicationCategory": "UtilitiesApplication",
+        "applicationSubCategory": "3D Printing",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires Chrome, Edge, Brave or Firefox on a desktop",
+        "isAccessibleForFree": true,
+        "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "publisher": {
+          "@type": "Organization",
+          "name": "KuzuriAo",
+          "url": "https://kuzuriao.com",
+          "sameAs": ["https://github.com/KuzuriAo"]
+        },
+        "sameAs": [
+          "https://github.com/KuzuriAo/any2u1",
+          "https://chromewebstore.google.com/detail/any2u1-3mf-to-snapmaker-u/bjjicgfpooegokebfimgbkabinlbhidk",
+          "https://microsoftedge.microsoft.com/addons/detail/any2u1-3mf-to-snapmaker-/cfninckbfcdecfaogpaiifjhmpkghgfi",
+          "https://addons.mozilla.org/firefox/addon/any2u1/"
+        ],
+        "featureList": [
+          "Offers to convert a 3MF project when its download finishes",
+          "Converts on your device: nothing is uploaded",
+          "Reads projects saved by Bambu Studio, OrcaSlicer, Creality Print, Anycubic Slicer Next, ElegooSlicer, Flash Studio, QIDI Studio and PrusaSlicer",
+          "Choose the Snapmaker Orca version, your U1's nozzle size and the layer height"
+        ]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why did Snapmaker Orca lose my colors or settings when I opened the converted file?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In Snapmaker Orca, choose Open as project, or open the file on an empty plate. Choosing \"Import geometry only\" drops the printer, filament and process settings."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I upload a converted file to Snapmaker Space?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Snapmaker Space checks filament names. Under Filament in the options, choose Snapmaker, Polymaker or Generic: each filament switches to a preset Snapmaker Orca ships, with that preset's own settings, and the colors and order stay. Polymaker switches each PLA to a Polymaker preset, for the 0.4 mm nozzle. The default, Original, keeps the creator's filaments exactly, names included."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why did a project I saved again in another slicer use the U1's settings?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A project opened in another slicer and saved again, as OrcaSlicer can do with a Bambu Studio project, can leave the creator's print settings unmarked, and the U1's tuned values are then used for them. Turn on Keep this file's print settings to keep the file's own walls, shells, infill, seams, supports and similar choices; speeds and accelerations stay at the U1's values and limits. With it off, the result offers to convert the file again, keeping them."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does any2u1 upload my files or read the sites I visit?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The conversion runs on your device, nothing is uploaded, and I collect nothing. It doesn't read the pages you visit and never asks for access to all sites. Only if a site's server won't let the extension read the file you chose to convert does it ask to allow that one host."
+            }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <header>
       <img src="icon.png" alt="" />
-      <a href="./">any2u1</a>
-      <nav><a href="privacy.html">Privacy</a><a href="https://github.com/KuzuriAo/any2u1">Source</a></nav>
+      <a href="/">any2u1</a>
+      <nav><a href="/privacy">Privacy</a><a href="https://github.com/KuzuriAo/any2u1">Source</a></nav>
     </header>
     <main>
       <h1>Download a model the way you always do. Get a Snapmaker U1 file.</h1>
@@ -41,6 +122,21 @@
         <li><strong>Keep this file's print settings:</strong> a project opened in another slicer and saved again, as OrcaSlicer can do with a Bambu Studio project, can leave the creator's print settings unmarked, and the U1's tuned values are then used for them. Turn this on to keep the file's own walls, shells, infill, seams, supports and similar choices; speeds and accelerations stay at the U1's values and limits. It changes nothing on any other file. With it off, such a file's result offers to convert it again, keeping them.</li>
       </ul>
 
+      <h2>Common questions</h2>
+      <div class="faq">
+        <h3>Why did Snapmaker Orca lose my colors or settings when I opened the converted file?</h3>
+        <p>In Snapmaker Orca, choose <strong>Open as project</strong>, or open the file on an empty plate. Choosing "Import geometry only" drops the printer, filament and process settings.</p>
+
+        <h3>Can I upload a converted file to Snapmaker Space?</h3>
+        <p>Snapmaker Space checks filament names. Under <strong>Filament</strong> in the options, choose Snapmaker, Polymaker or Generic: each filament switches to a preset Snapmaker Orca ships, with that preset's own settings, and the colors and order stay. Polymaker switches each PLA to a Polymaker preset, for the 0.4 mm nozzle. The default, Original, keeps the creator's filaments exactly, names included.</p>
+
+        <h3>Why did a project I saved again in another slicer use the U1's settings?</h3>
+        <p>A project opened in another slicer and saved again, as OrcaSlicer can do with a Bambu Studio project, can leave the creator's print settings unmarked, and the U1's tuned values are then used for them. Turn on <strong>Keep this file's print settings</strong> to keep the file's own walls, shells, infill, seams, supports and similar choices; speeds and accelerations stay at the U1's values and limits. With it off, the result offers to convert the file again, keeping them.</p>
+
+        <h3>Does any2u1 upload my files or read the sites I visit?</h3>
+        <p>No. The conversion runs on your device, nothing is uploaded, and I collect nothing. It doesn't read the pages you visit and never asks for access to all sites. Only if a site's server won't let the extension read the file you chose to convert does it ask to allow that one host.</p>
+      </div>
+
       <h2>What it asks for</h2>
       <div class="table">
         <table>
@@ -66,7 +162,7 @@
       <p>The conversion itself is the <a href="https://github.com/KuzuriAo/any2orca">any2orca</a> library, which I also maintain. The extension's tests check that each file it saves is byte-for-byte what the library makes from the same file and options.</p>
     </main>
     <footer>
-      <p>any2u1 is open source under the GNU AGPL, version 3 or later. It's an independent project, not made by or affiliated with Snapmaker or the makers of the slicers it reads. <a href="privacy.html">Privacy policy</a>.</p>
+      <p>any2u1 is open source under the GNU AGPL, version 3 or later. It's an independent project, not made by or affiliated with Snapmaker or the makers of the slicers it reads. <a href="/privacy">Privacy policy</a>.</p>
     </footer>
   </body>
 </html>
