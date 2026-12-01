@@ -1,6 +1,6 @@
 # any2u1
 
-## Unreleased
+## 0.2.0
 
 Snapmaker Orca 2.4.2 is the newest version, and OrcaSlicer projects convert too.
 
