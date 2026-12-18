@@ -195,6 +195,13 @@ describe("site metadata and structured data", () => {
     }
   });
 
+  it("site/index.html links the sample project, which is a fixture the site is deployed with", () => {
+    const html = readSite("site/index.html");
+    const link = /<a href="\/samples\/([a-z0-9.-]+\.3mf)" download>/.exec(html);
+    expect(link, "the page must link its sample as /samples/<name>.3mf").not.toBeNull();
+    expect(existsSync(sitePath(`tests/fixtures/${link![1]}`)), `tests/fixtures/${link![1]} must exist: the site is deployed with it`).toBe(true);
+  });
+
   it("site/robots.txt has one wildcard group with Content-Signal, Allow, Disallow /samples/, and Sitemap", () => {
     const text = readSite("site/robots.txt");
     const lines = text
