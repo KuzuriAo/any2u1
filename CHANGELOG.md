@@ -1,5 +1,21 @@
 # any2u1
 
+## 0.2.3
+
+A project printed with a high-flow nozzle converts with the speeds its creator set, and the changed speeds of every current Bambu printer are kept.
+
+### Converted files
+
+- Converts with any2orca 0.27.0 and any2orca-profiles 0.8.0.
+- A project printed with a high-flow nozzle is set up for the U1's standard hotends, unless you tick toolheads as having the Liber High Flow Hotend in the options. A speed the creator changed for their high-flow nozzle reaches a standard toolhead where it is slower than Snapmaker's stock speed: an outer wall slowed to 50 mm/s prints at 50, not 200. A faster one goes only to the toolheads you tick, and a note says when there are some to gain. Filaments use the values the file has for a standard nozzle, such as a maximum volumetric speed of 16 mm³/s instead of the high-flow 25.
+- On a toolhead you tick, the speeds the creator changed are now theirs: the ones they set for a high-flow nozzle or, from a standard nozzle, the same speed as on the other toolheads (overhang speeds went back to the source printer's default before). Speeds set for one object or a height range follow the same rule.
+- Print speeds a creator changed are kept from every current Bambu printer. A project from an H3C, P3C, H2C, X2D, H2D, H2S or P2S could have its changed wall, infill, bridge, support, first layer or overhang speed set back to Snapmaker's stock value, with a note.
+
+### Fixes
+
+- A speed set for a height range no longer makes Snapmaker Orca 2.4.0 refuse the file.
+- A speed set for one object only, on a printer's second nozzle, is kept.
+
 ## 0.2.2
 
 Snapmaker Orca 2.4.3 is the newest version, and the notes about plates that change filament at pauses are more exact.
