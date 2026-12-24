@@ -18,7 +18,7 @@
     "test:firefox": "npm run build && playwright test -c playwright.firefox.config.ts"
   },
   "dependencies": {
-    "any2orca": "0.26.0",
+    "any2orca": "0.27.0",
     "any2orca-profiles": "0.8.0"
   },
   "devDependencies": {
