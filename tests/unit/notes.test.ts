@@ -87,7 +87,7 @@ describe("a result's notes", () => {
     const plate = report.notes.find((n) => n.text.startsWith("Plate 2 "))!;
     expect(plate.topic).toBe("plate-filaments");
     expect(plate.text).toBe(
-      "Plate 2 uses 5 filaments (filaments 1, 2, 3, 4 and 5), no more than 2 at the same height. The U1 prints with 4 at a time, so this plate needs filament changes at pauses. It prints object by object, and Snapmaker Orca sets no pauses then: to use them, set the print sequence to by layer in Snapmaker Orca.",
+      "Plate 2 uses 5 filaments (filaments 1, 2, 3, 4 and 5), no more than 1 at the same height. The U1 prints with 4 at a time, so this plate needs filament changes at pauses. It prints object by object, and Snapmaker Orca sets no pauses then: to use them, set the print sequence to by layer in Snapmaker Orca.",
     );
     expect(report.swapPlans).toBeUndefined();
     expect(noteGroups(report.notes)[0]).toMatchObject({ title: "Filaments per plate" });

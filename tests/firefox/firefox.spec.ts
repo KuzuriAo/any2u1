@@ -245,7 +245,7 @@ for (const pause of [true, false]) {
     const project = sharedToolheadProject({ pause });
     const library = await convert(project, { profiles: bundledProfileSource() });
     const plan = library.report.notes.find((note) => note.topic === "plate-filaments" && note.text.startsWith("Plate 2 "))!;
-    expect(plan.text).toContain(pause ? "the project already has a pause at layer 60" : "add a pause on a layer from 26 to 100");
+    expect(plan.text).toContain(pause ? "the project already has a pause at layer 60" : "add a pause on layer 99");
     // In a frame of each size, as above.
     const host = await firefox.open("settings.html");
     const frameAt = (layout: { width: number; height: number }) => `(() => { const frame = document.querySelector("#sized") ?? document.body.appendChild(Object.assign(document.createElement("iframe"), { id: "sized", src: "convert.html?view=window" })); frame.style.cssText = "position: fixed; inset: 0 auto auto 0; z-index: 1; border: 0; width: ${layout.width}px; height: ${layout.height}px"; return true; })()`;

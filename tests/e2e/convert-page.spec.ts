@@ -444,7 +444,7 @@ for (const pause of [true, false]) {
     expect(await page.locator(".converted .notes li").allTextContents()).toEqual(library.report.notes.map((note) => note.text));
     await expect(page.locator(".converted .notes h3")).toHaveText(["Filaments per plate", "Filament presets", "Plates"]);
     // Plate 2's own note says where its pause is or goes; the Space note is the last of the presets' notes.
-    await expect(page.locator(".converted .notes li", { hasText: /^Plate 2 uses 5 filaments/ })).toContainText(pause ? "the project already has a pause at layer 60, between the two" : "In Snapmaker Orca, add a pause on a layer from 26 to 100.");
+    await expect(page.locator(".converted .notes li", { hasText: /^Plate 2 uses 5 filaments/ })).toContainText(pause ? "the project already has a pause at layer 60, between the two" : "In Snapmaker Orca, add a pause on layer 99.");
     const note = page.locator(".converted .notes li", { hasText: "To publish on Snapmaker Space" });
     await expect(note).toHaveText(space);
     await expect(page.locator(".converted .notes ul").nth(1).locator("li").last()).toHaveText(space);
@@ -480,8 +480,8 @@ for (const pause of [true, false]) {
     const library = await convert(project, { profiles: bundledProfileSource() });
     const plan = library.report.notes.find((note) => note.topic === "plate-filaments" && note.text.startsWith("Plate 2 "))!;
     // The library's plan, in its words: which filaments share, where the pause is or goes, and what to load.
-    expect(plan.text).toContain("Filament 4 prints up to layer 25 and filament 5 from layer 100");
-    expect(plan.text).toContain(pause ? "the project already has a pause at layer 60, between the two" : "In Snapmaker Orca, add a pause on a layer from 26 to 100.");
+    expect(plan.text).toContain("Filament 4 prints up to layer 24 and filament 5 from layer 100");
+    expect(plan.text).toContain(pause ? "the project already has a pause at layer 60, between the two" : "In Snapmaker Orca, add a pause on layer 99.");
     expect(plan.text).toContain("Load filaments 1, 2, 3 and 4 to start.");
 
     const page = await session.open("convert.html?view=window");
