@@ -1,5 +1,20 @@
 # any2u1
 
+## 0.2.2
+
+Snapmaker Orca 2.4.3 is the newest version, and the notes about plates that change filament at pauses are more exact.
+
+### Converted files
+
+- Converts with any2orca 0.26.0 and any2orca-profiles 0.8.0, which add Snapmaker Orca 2.4.3 as the newest version. A new install starts on 2.4.3. A version you chose stays until you change it, and the extension says 2.4.3 is available.
+- Snapmaker's U1 settings, print profiles and filament presets are the same in 2.4.3 as in 2.4.2, so a file made for 2.4.3 differs from one made for 2.4.2 only in the version it names.
+
+### Fixes
+
+- A note about a plate that changes filament at set heights counts layers the way Snapmaker Orca prints them: a filament ends on the layer before the next one starts, and a filament set for a range of heights replaces the object's own there. A plate that changes color in turn now needs one filament at the same height, not two, and its note no longer asks for more filament changes than the print needs.
+- A note for a missing pause names one layer to add it on, where it gave a range, and says so when adding a pause would delete another one on Snapmaker Orca's layer slider.
+- A plate whose own pauses already work is no longer asked for another one.
+
 ## 0.2.1
 
 Linked parts and assemblies keep their places against each other when a plate is spread out.
