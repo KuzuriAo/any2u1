@@ -355,8 +355,9 @@ test("the Layer height option lists the nozzle size's heights and follows the si
   expect(await page.evaluate<string>(`document.querySelector("#layer-height").value`)).toBe("");
   await page.until(storedConvert(`convert.nozzle === "0.4" && convert.layerHeight === null`));
   await page.evaluate(choose("#nozzle-size", "match"));
-  expect(await page.evaluate<string[]>(optionTexts("#layer-height"))).toEqual(["Keep the creator's layers"]);
-  expect(await page.evaluate<boolean>(`document.querySelector("#layer-height").disabled`)).toBe(true);
+  // Waited for, since the page redraws options changed without focus, as here: the redraw for 0.4 can still be on its way.
+  await page.until(`JSON.stringify(${optionTexts("#layer-height")}) === JSON.stringify(["Keep the creator's layers"])`);
+  await page.until(`document.querySelector("#layer-height").disabled`);
 });
 
 /** The three settings the shared scene sets by hand, as a converted file has them. */
