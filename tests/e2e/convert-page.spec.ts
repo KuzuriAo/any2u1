@@ -860,7 +860,8 @@ test("by default the file is saved with no dialog", async () => {
   await page.setInputFiles("#file", fixturePath(SAMPLE));
   await expect(page.locator(".converted .saved .show")).toBeVisible();
   await expect(page.locator(".converted .saved")).toContainText("Saved to your downloads");
-  expect(await asked(page)).toEqual([false]);
+  // Saved through a link, which has no dialog, and not through the download API.
+  expect(await asked(page)).toEqual([]);
 });
 
 test("with Ask where to save on, the browser is asked for its Save dialog, and the result says so", async () => {

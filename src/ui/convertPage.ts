@@ -136,11 +136,56 @@ function whyUnsaved(error: string | undefined, ask = false): string {
   return "the browser stopped the download";
 }
 
+/** Saves through a link on the page, and returns the id of the download it starts. */
+function saveByLink(url: string, name: string): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const stop = () => {
+      clearTimeout(timer);
+      api.downloads.onCreated.removeListener(started);
+    };
+    const started = (download: chrome.downloads.DownloadItem) => {
+      if (download.url !== url) return;
+      stop();
+      resolve(download.id);
+    };
+    const timer = setTimeout(() => {
+      stop();
+      reject(new Error("the browser didn't start the download"));
+    }, SAVE_WAIT_MS);
+    api.downloads.onCreated.addListener(started);
+    el("a", { href: url, download: name }).click();
+  });
+}
+
+/**
+ * Starts a save and returns the download's id. Chrome, Edge and Brave ignore the name given to the download API when any
+ * other extension listens for file names, as download managers do, and use the blob's id instead
+ * (https://issues.chromium.org/issues/40706258). A link keeps its name, whatever else is installed, so they save through
+ * one. A link can't ask for the Save dialog, so asking goes through the API and gives the name again as a listener itself,
+ * only until it's used: listening makes the browser ignore other extensions' names too. Firefox has no such listeners.
+ */
+async function startSave(url: string, name: string, ask: boolean): Promise<number> {
+  const naming: typeof api.downloads.onDeterminingFilename | undefined = api.downloads.onDeterminingFilename;
+  if (naming && !ask) return saveByLink(url, name);
+  const giveName: Parameters<typeof api.downloads.onDeterminingFilename.addListener>[0] = (download, suggest) => {
+    if (download.url !== url) return;
+    suggest({ filename: name, conflictAction: "uniquify" });
+    naming?.removeListener(giveName);
+  };
+  naming?.addListener(giveName);
+  try {
+    return await api.downloads.download({ url, filename: name, conflictAction: "uniquify", saveAs: ask });
+  } catch (error) {
+    naming?.removeListener(giveName);
+    throw error;
+  }
+}
+
 async function saveNow(result: Converted, item: HTMLLIElement, ask: boolean): Promise<void> {
   const url = URL.createObjectURL(new Blob([result.output as BlobPart], { type: "model/3mf" }));
   let id: number;
   try {
-    id = await api.downloads.download({ url, filename: result.name, conflictAction: "uniquify", saveAs: ask });
+    id = await startSave(url, result.name, ask);
   } catch (error) {
     URL.revokeObjectURL(url);
     throw error;

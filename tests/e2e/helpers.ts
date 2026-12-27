@@ -30,15 +30,17 @@ export type Session = {
 /**
  * Starts a browser with the built extension, or with the copy of it at `extension`. Installing it opens the first-run
  * tab; launch waits for it and closes it, so no test sees a tab appear partway through, unless `keepWelcome` is set.
+ * `others` are the folders of other extensions to install with it.
  */
-export async function launch(extension: string = extensionPath, { keepWelcome = false }: { keepWelcome?: boolean } = {}): Promise<Session> {
+export async function launch(extension: string = extensionPath, { keepWelcome = false, others = [] }: { keepWelcome?: boolean; others?: string[] } = {}): Promise<Session> {
+  const extensions = [...others, extension].join(",");
   const downloads = mkdtempSync(join(tmpdir(), "extension-downloads-"));
   const profile = mkdtempSync(join(tmpdir(), "extension-profile-"));
   mkdirSync(join(profile, "Default"));
   writeFileSync(join(profile, "Default", "Preferences"), JSON.stringify({ download: { default_directory: downloads, prompt_for_download: false } }));
   const context = await chromium.launchPersistentContext(profile, {
     channel: "chromium",
-    args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
+    args: [`--disable-extensions-except=${extensions}`, `--load-extension=${extensions}`],
     ignoreHTTPSErrors: true,
     acceptDownloads: true,
   });
@@ -47,7 +49,8 @@ export async function launch(extension: string = extensionPath, { keepWelcome = 
   const cdp = await context.newCDPSession(first);
   await cdp.send("Browser.setDownloadBehavior", { behavior: "default" });
 
-  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+  const isOurs = (found: Worker) => found.url().endsWith("/background.js");
+  const worker = context.serviceWorkers().find(isOurs) ?? (await context.waitForEvent("serviceworker", { predicate: isOurs }));
   const origin = `chrome-extension://${new URL(worker.url()).host}`;
   const isWelcome = (page: Page) => page.url().includes("view=welcome");
   const welcome = context.pages().find(isWelcome) ?? (await context.waitForEvent("page", { predicate: isWelcome, timeout: 15_000 }));
