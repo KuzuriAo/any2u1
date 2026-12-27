@@ -1,5 +1,16 @@
 # any2u1
 
+## 0.2.4
+
+A converted file keeps its name when another installed extension, such as a download manager, handles downloads too.
+
+### Fixes
+
+- In Chrome, Edge and Brave, a converted file could be saved under a name of random letters and numbers, with no `.3mf` at the end. The browser ignores the name an extension asks for when any other installed extension listens for file names, as download managers do ([the browser's issue](https://issues.chromium.org/issues/40706258)). The file is now saved as `<name>_U1.3mf` with such an extension installed. Firefox was never affected.
+- A file saved that way before is complete: add `.3mf` to the end of its name, and Snapmaker Orca opens it.
+
+What's inside a converted file is the same as in 0.2.3 (any2orca 0.27.0 and any2orca-profiles 0.8.0, with Snapmaker Orca 2.4.3 as the newest version).
+
 ## 0.2.3
 
 A project printed with a high-flow nozzle converts with the speeds its creator set, and the changed speeds of every current Bambu printer are kept.
